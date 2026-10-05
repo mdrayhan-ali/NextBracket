@@ -1,0 +1,203 @@
+/* ===========================================================
+   NextBracket — Learning Page Specific Styles
+   =========================================================== */
+
+/* Topic Context in Sidebar */
+.topic-context {
+  padding: 16px 14px;
+  background: var(--primary-light);
+  border-radius: var(--radius-sm);
+  margin-bottom: 12px;
+  border: 1px solid rgba(108,92,231,0.15);
+}
+.topic-context-label {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  color: var(--primary);
+  margin-bottom: 4px;
+}
+.topic-context-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--primary-dark);
+  line-height: 1.3;
+}
+
+/* Sidebar Progress Box */
+.topic-progress-box {
+  margin: auto 0 24px;
+  padding: 16px 14px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+}
+.topic-progress-header {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+}
+.topic-progress-header span:last-child {
+  color: var(--primary);
+}
+
+/* Learning Panels */
+.learning-panel {
+  animation: fadeIn 0.3s var(--ease);
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.panel-header h1 {
+  font-size: 24px;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 4px;
+}
+
+/* Notes Editor */
+.notes-editor {
+  flex: 1;
+  width: 100%;
+  border: none;
+  padding: 24px;
+  font-family: 'Inter', sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-dark);
+  resize: none;
+  outline: none;
+  background: transparent;
+}
+
+/* Quiz Layout */
+.quiz-layout {
+  display: flex;
+  gap: 24px;
+  align-items: flex-start;
+}
+.quiz-main {
+  flex: 1;
+  min-width: 0;
+}
+.score-aside {
+  width: 280px;
+  flex-shrink: 0;
+}
+
+/* Quiz UI */
+.quiz-progress-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13.5px;
+  margin-bottom: 8px;
+}
+.question-text {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 24px;
+  line-height: 1.5;
+}
+
+.options-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.option-btn {
+  width: 100%;
+  text-align: left;
+  padding: 16px 20px;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--card-bg);
+  font-size: 15px;
+  color: var(--text-mid);
+  cursor: pointer;
+  transition: all var(--duration) var(--ease);
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.option-letter {
+  width: 26px; height: 26px;
+  border-radius: 6px;
+  background: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 13px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.option-btn:hover:not(.selected) {
+  border-color: var(--primary-light);
+  background: var(--primary-light);
+}
+.option-btn.selected {
+  border-color: var(--primary);
+  background: var(--primary-glow);
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+.option-btn.selected .option-letter {
+  background: var(--primary);
+  color: #fff;
+}
+
+.quiz-nav-buttons {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 24px;
+}
+
+/* Score Circle */
+.score-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 24px;
+}
+.score-card h3 {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 20px;
+}
+.score-circle {
+  width: 140px; height: 140px;
+  border-radius: 50%;
+  border: 8px solid var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--text-dark);
+  background: var(--card-bg);
+  position: relative;
+}
+.score-circle.success { border-color: var(--green); color: var(--green); }
+.score-circle.fail { border-color: var(--red); color: var(--red); }
+
+@media (max-width: 900px) {
+  .quiz-layout { flex-direction: column; }
+  .score-aside { width: 100%; order: -1; }
+}

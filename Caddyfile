@@ -1,0 +1,39 @@
+{$DOMAIN} {
+	encode zstd gzip
+
+	handle /v1/* {
+		reverse_proxy backend:3000
+	}
+
+	handle_path /CSS/* {
+		root * /assets/CSS
+		file_server
+	}
+
+	handle_path /JS/* {
+		root * /assets/JS
+		file_server
+	}
+
+	handle_path /images/* {
+		root * /assets/images
+		file_server
+	}
+
+	handle {
+		@root path /
+		rewrite @root /home.html
+
+		root * /srv
+		try_files {path} {path}.html /home.html
+		file_server
+	}
+
+	header {
+		Strict-Transport-Security "max-age=15552000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+		Content-Security-Policy "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; script-src 'self' 'unsafe-inline' https://accounts.google.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://cdnjs.cloudflare.com; font-src 'self' https://fonts.gstatic.com https://cdnjs.cloudflare.com data:; img-src 'self' data: https:; connect-src 'self' https://accounts.google.com"
+	}
+}

@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Goal overview — NextBracket</title>
+  <link rel="icon" href="../images/NB.jpeg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="/CSS/goal.css">
+  <style>
+    :root { --primary:#6C5CE7; --bg:#F0F2FD; --card:#fff; --text:#111827; --muted:#6B7280; --border:#E5E7EB; }
+    body { font-family:Inter,Arial,sans-serif; background:var(--bg); color:var(--text); }
+    .navbar { background:var(--card); border-bottom:1px solid var(--border); padding:16px 32px; display:flex; justify-content:space-between; align-items:center; }
+    .navbar a { color:var(--muted); font-weight:600; text-decoration:none; } .nav-logo { height:32px; width:auto; }
+    .container { max-width:1000px; margin:42px auto; padding:0 24px 42px; }.header { text-align:center; max-width:720px; margin:0 auto 28px; }.header h1 { font-size:2rem; margin:8px 0; }.header p { color:var(--muted); line-height:1.5; }.eyebrow { color:var(--primary)!important; font-size:.75rem; font-weight:800; letter-spacing:.12em; }
+    .overview-card { padding:28px; background:var(--card); border:1px solid var(--border); border-radius:16px; box-shadow:0 8px 32px rgba(45,38,90,.08); }.overview-card h2 { margin:26px 0 14px; }.effort { padding:16px; display:flex; justify-content:space-between; align-items:center; background:#EDEBFD; border-radius:12px; }.effort span { color:var(--muted); }.effort strong { color:var(--primary); font-size:1.15rem; }
+    .roles-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(230px,1fr)); gap:14px; }.role-card { border:1px solid var(--border); border-radius:12px; padding:18px; }.role-title { font-weight:700; margin-bottom:10px; }.role-card ul { padding-left:18px; color:var(--muted); }.role-card li { margin:7px 0; }.role-card small { white-space:nowrap; }.actions { text-align:center; margin-top:28px; }.btn { border:0; border-radius:8px; padding:14px 24px; color:white; background:linear-gradient(135deg,var(--primary),#8B7EF7); font-weight:700; cursor:pointer; }.btn:disabled { opacity:.65; cursor:wait; }.loading-state { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <nav class="navbar"><img src="/images/logo_transparent.png" alt="NextBracket" class="nav-logo"><a href="goal.html">Change goal</a></nav>
+  <main class="container" aria-live="polite">
+    <section class="header"><p class="eyebrow">YOUR LEARNING GOAL</p><h1 id="goalName">Loading your goal…</h1><p id="goalDescription"></p></section>
+    <section class="overview-card">
+      <div class="effort"><span>Estimated remaining effort</span><strong id="effort">—</strong></div>
+      <h2>What you’ll learn</h2>
+      <div id="curriculum" class="roles-grid"></div>
+      <h2>Projects you’ll build</h2>
+      <div id="goalProjects" class="roles-grid"></div>
+      <div class="actions"><button id="startAssessment" class="btn">Start diagnostic assessment <i class="fa-solid fa-arrow-right"></i></button></div>
+    </section>
+  </main>
+  <div class="toast-container" id="toastContainer"></div>
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/goal-overview.js"></script>
+</body>
+</html>

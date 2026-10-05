@@ -1,0 +1,14 @@
+{
+  "name": "nextbracket",
+  "version": "1.0.0",
+  "description": "NextBracket — Personalized Learning Platform",
+  "private": true,
+  "scripts": {
+    "frontend": "npx http-server ./Frontend -p 8080 -c-1 --cors -o",
+    "backend": "cd backend && npm run start:dev",
+    "dev": "echo 'Run frontend and backend in separate terminals: npm run frontend & npm run backend'"
+  },
+  "devDependencies": {
+    "http-server": "^14.1.1"
+  }
+}

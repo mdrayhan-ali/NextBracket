@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Sandbox - NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/common.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+<link rel="stylesheet" href="/CSS/coding.css">
+</head>
+<body>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket logo" class="sidebar-logo">
+      </div>
+
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html" class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html" class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html" class="side-nav-item active"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html" class="side-nav-item"><i class="fa-solid fa-folder-open"></i> Projects</a>
+        <a href="achievements.html" class="side-nav-item"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html" class="side-nav-item"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html" class="side-nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+
+      <a href="login.html" class="logout-link">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- HEADER -->
+      <header class="dashboard-header" style="margin-bottom: 20px;">
+        <div>
+          <h1>Code Sandbox</h1>
+          <p class="header-subtext">Write, execute, and test your code.</p>
+        </div>
+      </header>
+
+      <!-- EDITOR CONTAINER -->
+      <div class="editor-container">
+        
+        <!-- Editor Section -->
+        <div class="editor-section">
+          <div class="section-header">
+            <h2 class="section-title">Editor</h2>
+            <div>
+              <select id="languageSelect" class="form-input" style="width: 150px; padding: 5px; margin-right: 10px;">
+                <option value="javascript">JavaScript</option>
+                <option value="python">Python</option>
+                <option value="java">Java</option>
+                <option value="cpp">C++</option>
+              </select>
+              <button id="runBtn" class="btn btn-primary"><i class="fa-solid fa-play"></i> Run Code</button>
+            </div>
+          </div>
+          <textarea id="codeEditor" class="code-textarea" spellcheck="false" placeholder="Write your code here..."></textarea>
+        </div>
+
+        <!-- Output Section -->
+        <div class="output-section">
+          <div class="section-header">
+            <h2 class="section-title">Output</h2>
+            <span id="statusIndicator" class="hidden"><i class="fa-solid fa-circle-notch fa-spin"></i> Running...</span>
+          </div>
+          
+          <div id="outputArea" class="output-area">Output will appear here...</div>
+          
+          <div id="testCasesContainer" class="test-cases-container hidden">
+            <h3 class="test-case-header" style="margin-bottom: 10px;">Test Cases</h3>
+            <div id="testCasesList"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/coding.js"></script>
+  <script>
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+      document.getElementById('sidebar')?.classList.toggle('active');
+    });
+  </script>
+</body>
+</html>

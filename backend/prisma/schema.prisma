@@ -1,0 +1,705 @@
+// NextBrackets — Prisma schema (v2, post curriculum-scheduler redesign)
+// 24 tables. Replaces the earlier flat 18-table MVP schema.
+//
+// Key structural decisions vs v1:
+//  - Skill -> Topic (richer: estimated_hours, mastery_threshold_pct)
+//  - SkillMastery (continuous decaying score) REMOVED — mastery is now a
+//    pass/fail Topic Mastery Exam gate (90% default threshold), tracked via
+//    RoadmapTopic.status + the Exam history. A continuous score added
+//    complexity without a clear product need once gating is exam-based.
+//  - Assessment/AssessmentQuestion/AssessmentAnswer + the document's
+//    separate "Quiz/MasteryAssessment" concepts are CONSOLIDATED into one
+//    Exam/ExamQuestion/ExamAnswer structure, parameterized by `examType`
+//    (DIAGNOSTIC vs TOPIC_MASTERY). Same pipeline (live Gemini generation,
+//    deterministic grading, schema validation) serves both — no need for
+//    parallel tables that would drift out of sync.
+//  - New: LearningTask (granular ~15-20min curriculum unit), DailyPlan
+//    (time-budget-aware, replaces DailySprint), Project/ProjectSubmission,
+//    Badge/UserBadge, Certificate, Note.
+//  - Career Launchpad (GitHub analyzer, jobs, applications, resumes,
+//    interviews) remains OUT of scope — unrelated to this redesign.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// Enums
+// ─────────────────────────────────────────────────────────────────────────
+
+enum RoleImportance {
+  CORE
+  OPTIONAL
+}
+
+enum MasteryLevel {
+  BEGINNER
+  INTERMEDIATE
+  ADVANCED
+}
+
+enum ExamType {
+  DIAGNOSTIC // broad, role-level, taken once at onboarding
+  TOPIC_MASTERY // narrow, topic-level gate exam, retakeable
+  QUICK_CHECK
+  FINAL_GOAL
+}
+
+enum ExamStatus {
+  IN_PROGRESS
+  COMPLETED // DIAGNOSTIC finished (no pass/fail concept)
+  PASSED // TOPIC_MASTERY >= passing threshold
+  FAILED // TOPIC_MASTERY < passing threshold
+  ABANDONED
+}
+
+enum RoadmapStatus {
+  ACTIVE
+  BASIC // deterministic fallback plan — AI generation failed validation twice
+  ARCHIVED
+}
+
+enum TopicStatus {
+  LOCKED
+  IN_PROGRESS
+  MASTERED
+}
+
+enum DailyPlanStatus {
+  PENDING
+  PARTIAL
+  COMPLETED
+  SKIPPED
+}
+
+enum LearningTaskType {
+  LEARN
+  PRACTICE
+  QUIZ_CHECK
+}
+
+/// How a task's completion is verified — NOT every task can be auto-verified.
+enum TaskCompletionType {
+  PLATFORM_VERIFIABLE // e.g. platform-hosted video watched >=80%
+  QUIZ_VERIFIABLE // e.g. embedded quick-check questions
+  EXTERNAL_MANUAL // e.g. "read this external article" — user self-reports,
+  // but downstream Topic Mastery Exam is what actually catches a false tick
+}
+
+enum DailyPlanTaskStatus {
+  PENDING
+  COMPLETED
+}
+
+enum ResourceType {
+  ARTICLE
+  VIDEO
+  DOCUMENTATION
+  COURSE
+  BOOK
+  EXERCISE
+  PROJECT
+}
+
+enum ProjectSubmissionStatus {
+  SUBMITTED
+  APPROVED
+  NEEDS_REVISION
+}
+
+enum ActivityEventType {
+  DIAGNOSTIC_COMPLETED
+  QUICK_CHECK_COMPLETED
+  TOPIC_MASTERY_PASSED
+  TOPIC_MASTERY_FAILED
+  GOAL_MASTERED
+  DAILY_PLAN_TASK_COMPLETED
+  PROJECT_SUBMITTED
+  BADGE_EARNED
+  CERTIFICATE_ISSUED
+  ROADMAP_GENERATED
+  ROADMAP_REPLANNED // triggered when actual pace drifts from committed pace
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 1. Identity
+// ─────────────────────────────────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+  CONTENT_EDITOR
+}
+
+enum GoalEnrollmentStatus {
+  ASSESSMENT_PENDING
+  PLANNING
+  ACTIVE
+  MASTERED
+}
+
+enum CertificateStatus {
+  VALID
+  REVOKED
+}
+
+enum RemediationPlanStatus {
+  IN_PROGRESS
+  COMPLETED
+}
+
+model User {
+  id            String   @id @default(uuid())
+  email         String   @unique
+  fullName      String?  @map("full_name")
+  phone         String?  @unique // Firebase Phone Auth (OTP 2FA)
+  passwordHash  String   @map("password_hash")
+  googleId      String?  @unique @map("google_id")
+  firebaseUid   String?  @unique @map("firebase_uid")
+  emailVerified Boolean  @default(false) @map("email_verified")
+  role          UserRole @default(USER)
+  tokenVersion  Int      @default(0) @map("token_version")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  profile            Profile?
+  goalEnrollments    GoalEnrollment[]
+  roadmaps           Roadmap[]
+  dailyPlans         DailyPlan[]
+  exams              Exam[]
+  remediationPlans   RemediationPlan[]
+  projectSubmissions ProjectSubmission[]
+  badges             UserBadge[]
+  certificates       Certificate[]
+  notes              Note[]
+  activityEvents     ActivityEvent[]
+  aiUsageLogs        AiUsageLog[]
+
+  @@map("users")
+}
+
+model Profile {
+  id                   String  @id @default(uuid())
+  userId               String  @unique @map("user_id")
+  currentTargetRoleId  String? @map("current_target_role_id")
+  streakDays           Int     @default(0) @map("streak_days")
+  totalLearningMinutes Int     @default(0) @map("total_learning_minutes")
+  avatarUrl            String? @map("avatar_url")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user              User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  currentTargetRole TargetRole? @relation(fields: [currentTargetRoleId], references: [id])
+
+  @@map("profiles")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 2. Goals
+// ─────────────────────────────────────────────────────────────────────────
+
+model TargetRole {
+  id                          String  @id @default(uuid())
+  name                        String
+  slug                        String  @unique
+  description                 String?
+  icon                        String?
+  finalAssessmentThresholdPct Int     @default(90) @map("final_assessment_threshold_pct")
+
+  profiles      Profile[]
+  enrollments   GoalEnrollment[]
+  exams         Exam[]
+  roadmaps      Roadmap[]
+  roleTopicMaps RoleTopicMap[]
+  projects      Project[]
+  certificates  Certificate[]
+
+  @@map("target_roles")
+}
+
+model GoalEnrollment {
+  id           String               @id @default(uuid())
+  userId       String               @map("user_id")
+  targetRoleId String               @map("target_role_id")
+  status       GoalEnrollmentStatus @default(ASSESSMENT_PENDING)
+  selectedAt   DateTime             @default(now()) @map("selected_at")
+  completedAt  DateTime?            @map("completed_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole TargetRole @relation(fields: [targetRoleId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetRoleId])
+  @@index([userId, status])
+  @@map("goal_enrollments")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 3. Curriculum graph (seeded, curated — never written to directly by the
+//    LLM). Domain -> Topic (has a Mastery Exam + dependency edges) ->
+//    LearningTask (the ~15-20min granular unit scheduled into a day).
+// ─────────────────────────────────────────────────────────────────────────
+
+model SkillDomain {
+  id           String @id @default(uuid())
+  name         String @unique // e.g. "Foundations", "Mathematics", "Deep Learning"
+  displayOrder Int    @default(0) @map("display_order")
+
+  topics Topic[]
+
+  @@map("skill_domains")
+}
+
+/// The unit that gates progression: has an estimated effort (hours) for the
+/// deterministic duration calculator, a dependency graph, and its own
+/// Topic Mastery Exam threshold.
+model Topic {
+  id                  String  @id @default(uuid())
+  name                String
+  slug                String  @unique
+  skillDomainId       String? @map("skill_domain_id")
+  estimatedHours      Float   @map("estimated_hours")
+  masteryThresholdPct Int     @default(90) @map("mastery_threshold_pct")
+
+  domain SkillDomain? @relation(fields: [skillDomainId], references: [id])
+
+  // Edges where this topic is the *dependent* (needs prerequisites first)
+  dependencies TopicDependency[] @relation("TopicDependent")
+  // Edges where this topic is a *prerequisite* for something else
+  dependents   TopicDependency[] @relation("TopicPrerequisite")
+
+  roleTopicMaps     RoleTopicMap[]
+  learningTasks     LearningTask[]
+  learningResources LearningResource[]
+  roadmapTopics     RoadmapTopic[]
+  exams             Exam[]
+  remediationPlans  RemediationPlan[]
+  examQuestions     ExamQuestion[]
+  projects          Project[]
+  notes             Note[]
+  activityEvents    ActivityEvent[]
+
+  @@map("topics")
+}
+
+/// Directed edge of the Topic DAG. App-level cycle check required on every
+/// write — never trust LLM-proposed edges without human review.
+model TopicDependency {
+  id                  String @id @default(uuid())
+  topicId             String @map("topic_id")
+  prerequisiteTopicId String @map("prerequisite_topic_id")
+
+  topic        Topic @relation("TopicDependent", fields: [topicId], references: [id], onDelete: Cascade)
+  prerequisite Topic @relation("TopicPrerequisite", fields: [prerequisiteTopicId], references: [id], onDelete: Cascade)
+
+  @@unique([topicId, prerequisiteTopicId])
+  @@map("topic_dependencies")
+}
+
+/// Which topics matter for which goal, and how.
+model RoleTopicMap {
+  id            String         @id @default(uuid())
+  targetRoleId  String         @map("target_role_id")
+  topicId       String         @map("topic_id")
+  importance    RoleImportance @default(CORE)
+  priorityOrder Int            @map("priority_order")
+
+  targetRole TargetRole @relation(fields: [targetRoleId], references: [id], onDelete: Cascade)
+  topic      Topic      @relation(fields: [topicId], references: [id], onDelete: Cascade)
+
+  @@unique([targetRoleId, topicId])
+  @@map("role_topic_map")
+}
+
+/// The granular, ~15-20min scheduled unit within a Topic (doc's "Subtopic"
+/// level) — e.g. "Variables", "Data Types" under the "Python Foundations" topic.
+model LearningTask {
+  id                 String             @id @default(uuid())
+  topicId            String             @map("topic_id")
+  type               LearningTaskType
+  title              String
+  estimatedMinutes   Int                @map("estimated_minutes")
+  completionType     TaskCompletionType @map("completion_type")
+  learningResourceId String?            @map("learning_resource_id")
+  sequenceOrder      Int                @map("sequence_order")
+
+  topic            Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  learningResource LearningResource? @relation(fields: [learningResourceId], references: [id])
+  dailyPlanTasks   DailyPlanTask[]
+
+  @@index([topicId])
+  @@map("learning_tasks")
+}
+
+/// Curated resource catalog — the scheduler/AI picks FROM here, Gemini never
+/// invents a URL on the fly (URLs it invents can be wrong, dead, or outdated).
+model LearningResource {
+  id               String       @id @default(uuid())
+  topicId          String?      @map("topic_id")
+  type             ResourceType
+  title            String
+  provider         String? // e.g. "GeeksforGeeks", "YouTube", "Official Docs"
+  url              String?
+  body             String? // for platform-hosted text content
+  difficulty       Int
+  estimatedMinutes Int?         @map("estimated_minutes")
+  language         String?      @default("en")
+  qualityScore     Float?       @map("quality_score")
+  lastVerifiedAt   DateTime?    @map("last_verified_at") // dead-link hygiene
+
+  topic            Topic?            @relation(fields: [topicId], references: [id])
+  learningTasks    LearningTask[]
+  remediationTasks RemediationTask[]
+
+  @@index([topicId])
+  @@map("learning_resources")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 4. Roadmap — now time-commitment-aware, not just a sequence of gates
+// ─────────────────────────────────────────────────────────────────────────
+
+model Roadmap {
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
+  targetRoleId String        @map("target_role_id")
+  status       RoadmapStatus @default(ACTIVE)
+
+  // Time-commitment inputs (doc section 2) — the real variables, not just "T months"
+  availableMinutesPerDay Int       @map("available_minutes_per_day")
+  learningDaysPerWeek    Int       @map("learning_days_per_week")
+  targetDeadline         DateTime? @map("target_deadline") @db.Date
+
+  // Deterministic Learning Effort Model outputs (doc section 3) — computed
+  // from Topic.estimatedHours minus diagnostic-evidenced gap discount, never
+  // an LLM-invented number.
+  estimatedTotalHours     Float?    @map("estimated_total_hours")
+  estimatedCompletionDate DateTime? @map("estimated_completion_date") @db.Date
+
+  // Recomputed periodically from ActivityEvent/DailyPlanTask timestamps, to
+  // power the "you're averaging 35min instead of your planned 60min" nudge.
+  actualAvgMinutesPerDay Float? @map("actual_avg_minutes_per_day")
+
+  overallProgressPct Float    @default(0) @map("overall_progress_pct")
+  generatedAt        DateTime @default(now()) @map("generated_at")
+
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole TargetRole     @relation(fields: [targetRoleId], references: [id])
+  topics     RoadmapTopic[]
+
+  @@index([userId, status])
+  @@map("roadmaps")
+}
+
+/// A Topic's gating state within one user's roadmap. This — not a
+/// continuous decaying score — is the source of truth for "is this
+/// mastered". Driven by Exam(examType=TOPIC_MASTERY) outcomes.
+model RoadmapTopic {
+  id             String      @id @default(uuid())
+  roadmapId      String      @map("roadmap_id")
+  topicId        String      @map("topic_id")
+  status         TopicStatus @default(LOCKED)
+  sequenceOrder  Int         @map("sequence_order")
+  remainingHours Float?      @map("remaining_hours")
+  unlockedAt     DateTime?   @map("unlocked_at")
+  masteredAt     DateTime?   @map("mastered_at")
+
+  roadmap Roadmap @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  topic   Topic   @relation(fields: [topicId], references: [id])
+
+  @@unique([roadmapId, topicId])
+  @@map("roadmap_topics")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 5. Daily Plan — "Unlock != Schedule" (doc section 46): mastery unlocks the
+//    next topic immediately; DailyPlan is just the recommended pacing.
+// ─────────────────────────────────────────────────────────────────────────
+
+model DailyPlan {
+  id                  String          @id @default(uuid())
+  userId              String          @map("user_id")
+  planDate            DateTime        @map("plan_date") @db.Date
+  status              DailyPlanStatus @default(PENDING)
+  expectedDurationMin Int             @map("expected_duration_min")
+
+  user  User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tasks DailyPlanTask[]
+
+  @@unique([userId, planDate])
+  @@map("daily_plans")
+}
+
+model DailyPlanTask {
+  id             String              @id @default(uuid())
+  dailyPlanId    String              @map("daily_plan_id")
+  learningTaskId String              @map("learning_task_id")
+  status         DailyPlanTaskStatus @default(PENDING)
+  completedAt    DateTime?           @map("completed_at")
+  score          Float? // populated when the task itself is a quick quiz-check
+
+  dailyPlan    DailyPlan    @relation(fields: [dailyPlanId], references: [id], onDelete: Cascade)
+  learningTask LearningTask @relation(fields: [learningTaskId], references: [id])
+
+  @@index([dailyPlanId])
+  @@map("daily_plan_tasks")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 6. Exams — ONE pipeline for both the initial Diagnostic and every Topic
+//    Mastery gate exam. Live Gemini generation + deterministic grading +
+//    schema validation, same as before; `examType` + `topicId`/`targetRoleId`
+//    distinguish scope.
+// ─────────────────────────────────────────────────────────────────────────
+
+model Exam {
+  id           String        @id @default(uuid())
+  userId       String        @map("user_id")
+  examType     ExamType      @map("exam_type")
+  targetRoleId String?       @map("target_role_id") // set for DIAGNOSTIC
+  topicId      String?       @map("topic_id") // set for TOPIC_MASTERY
+  status       ExamStatus    @default(IN_PROGRESS)
+  overallScore Float?        @map("overall_score")
+  level        MasteryLevel? // DIAGNOSTIC only
+
+  passingThresholdPct Int? @map("passing_threshold_pct") // snapshot of Topic.masteryThresholdPct at exam time
+  attemptNumber       Int  @default(1) @map("attempt_number") // nth attempt at this topic's mastery exam (3-strike remediation trigger)
+
+  // Deterministic post-completion breakdown: per-topic % for DIAGNOSTIC,
+  // weak-sub-area list for TOPIC_MASTERY. Computed from ExamAnswer data,
+  // never invented by the LLM.
+  resultBreakdown Json? @map("result_breakdown")
+
+  startedAt   DateTime  @default(now()) @map("started_at")
+  completedAt DateTime? @map("completed_at")
+
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole      TargetRole?      @relation(fields: [targetRoleId], references: [id])
+  topic           Topic?           @relation(fields: [topicId], references: [id])
+  questions       ExamQuestion[]
+  remediationPlan RemediationPlan?
+  aiUsageLogs     AiUsageLog[]
+
+  @@index([userId, examType, topicId])
+  @@map("exams")
+}
+
+model RemediationPlan {
+  id          String                @id @default(uuid())
+  userId      String                @map("user_id")
+  examId      String                @unique @map("exam_id")
+  topicId     String                @map("topic_id")
+  status      RemediationPlanStatus @default(IN_PROGRESS)
+  createdAt   DateTime              @default(now()) @map("created_at")
+  completedAt DateTime?             @map("completed_at")
+
+  user  User              @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam  Exam              @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topic Topic             @relation(fields: [topicId], references: [id], onDelete: Cascade)
+  tasks RemediationTask[]
+
+  @@index([userId, topicId, createdAt])
+  @@map("remediation_plans")
+}
+
+model RemediationTask {
+  id               String    @id @default(uuid())
+  planId           String    @map("plan_id")
+  resourceId       String?   @map("resource_id")
+  sequenceOrder    Int       @map("sequence_order")
+  type             String
+  title            String
+  estimatedMinutes Int       @map("estimated_minutes")
+  completedAt      DateTime? @map("completed_at")
+
+  plan     RemediationPlan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  resource LearningResource? @relation(fields: [resourceId], references: [id], onDelete: SetNull)
+
+  @@unique([planId, sequenceOrder])
+  @@map("remediation_tasks")
+}
+
+/// One AI-generated question. `aiRawResponse` kept verbatim (JSONB) for
+/// audit — if a user flags a wrong "correct answer", this is how it's reviewed.
+model ExamQuestion {
+  id            String  @id @default(uuid())
+  examId        String  @map("exam_id")
+  sequenceNo    Int     @map("sequence_no")
+  topicId       String  @map("topic_id") // constrained to a known-topic enum at the API layer
+  difficulty    Int // 1-5
+  questionText  String  @map("question_text")
+  options       Json
+  correctOption String  @map("correct_option")
+  aiRawResponse Json    @map("ai_raw_response")
+  flagged       Boolean @default(false)
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  exam   Exam        @relation(fields: [examId], references: [id], onDelete: Cascade)
+  topic  Topic       @relation(fields: [topicId], references: [id])
+  answer ExamAnswer?
+
+  @@index([examId])
+  @@map("exam_questions")
+}
+
+model ExamAnswer {
+  id             String  @id @default(uuid())
+  examQuestionId String  @unique @map("exam_question_id")
+  selectedOption String  @map("selected_option")
+  isCorrect      Boolean @map("is_correct")
+  timeTakenSec   Int     @map("time_taken_sec")
+
+  answeredAt DateTime @default(now()) @map("answered_at")
+
+  question ExamQuestion @relation(fields: [examQuestionId], references: [id], onDelete: Cascade)
+
+  @@map("exam_answers")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 7. Projects — goal mastery can't rest on MCQ alone (doc section 29)
+// ─────────────────────────────────────────────────────────────────────────
+
+model Project {
+  id             String  @id @default(uuid())
+  topicId        String? @map("topic_id") // module-level project
+  targetRoleId   String? @map("target_role_id") // capstone project (topic-independent)
+  title          String
+  description    String
+  estimatedHours Float?  @map("estimated_hours")
+  submissionType String  @map("submission_type") // "file_upload" | "github_link" | "text"
+
+  topic       Topic?              @relation(fields: [topicId], references: [id])
+  targetRole  TargetRole?         @relation(fields: [targetRoleId], references: [id])
+  submissions ProjectSubmission[]
+
+  @@map("projects")
+}
+
+model ProjectSubmission {
+  id                  String                  @id @default(uuid())
+  userId              String                  @map("user_id")
+  projectId           String                  @map("project_id")
+  status              ProjectSubmissionStatus @default(SUBMITTED)
+  submissionUrlOrText String                  @map("submission_url_or_text")
+  feedback            String?
+
+  submittedAt DateTime  @default(now()) @map("submitted_at")
+  reviewedAt  DateTime? @map("reviewed_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  project Project @relation(fields: [projectId], references: [id])
+
+  @@map("project_submissions")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 8. Achievements & Certificates — backend-computed only; never trust a
+//    client-sent "completed: true" (doc section 28).
+// ─────────────────────────────────────────────────────────────────────────
+
+model Badge {
+  id           String @id @default(uuid())
+  name         String
+  description  String
+  icon         String
+  criteriaType String @map("criteria_type") // e.g. "GOAL_MASTERY", "STREAK_30", "ASSESSMENT_MASTER" — evaluated in code
+
+  users UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id       String   @id @default(uuid())
+  userId   String   @map("user_id")
+  badgeId  String   @map("badge_id")
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id])
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+/// Issued only after server-side verification: all required topics MASTERED,
+/// final/capstone exam PASSED, required projects APPROVED. Never issuable by
+/// a client-supplied flag.
+model Certificate {
+  id              String            @id @default(uuid())
+  userId          String            @map("user_id")
+  targetRoleId    String            @map("target_role_id")
+  certificateCode String            @unique @map("certificate_code") // e.g. "NB-ML-XXXXXX", used in the public verify URL
+  finalMasteryPct Float             @map("final_mastery_pct")
+  status          CertificateStatus @default(VALID)
+  revokedAt       DateTime?         @map("revoked_at")
+  fatherName      String?           @map("father_name")
+  motherName      String?           @map("mother_name")
+  institution     String?
+  issuedAt        DateTime          @default(now()) @map("issued_at")
+
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  targetRole TargetRole @relation(fields: [targetRoleId], references: [id])
+
+  @@unique([userId, targetRoleId])
+  @@map("certificates")
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// 9. Notes, Activity log, AI cost log
+// ─────────────────────────────────────────────────────────────────────────
+
+model Note {
+  id      String  @id @default(uuid())
+  userId  String  @map("user_id")
+  topicId String? @map("topic_id")
+  body    String
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic? @relation(fields: [topicId], references: [id])
+
+  @@map("notes")
+}
+
+model ActivityEvent {
+  id         String            @id @default(uuid())
+  userId     String            @map("user_id")
+  eventType  ActivityEventType @map("event_type")
+  topicId    String?           @map("topic_id")
+  occurredAt DateTime          @default(now()) @map("occurred_at")
+  metadata   Json?
+
+  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  topic Topic? @relation(fields: [topicId], references: [id])
+
+  @@index([userId, occurredAt])
+  @@map("activity_events")
+}
+
+model AiUsageLog {
+  id           String  @id @default(uuid())
+  userId       String  @map("user_id")
+  examId       String? @map("exam_id")
+  tokensUsed   Int     @map("tokens_used")
+  costEstimate Decimal @map("cost_estimate") @db.Decimal(10, 6)
+  modelUsed    String  @map("model_used")
+
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exam Exam? @relation(fields: [examId], references: [id])
+
+  @@index([userId, createdAt])
+  @@map("ai_usage_logs")
+}

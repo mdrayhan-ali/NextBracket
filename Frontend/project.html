@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Projects - NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/common.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+<link rel="stylesheet" href="/CSS/project.css">
+</head>
+<body>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket logo" class="sidebar-logo">
+      </div>
+
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html" class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html" class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html" class="side-nav-item"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html" class="side-nav-item active"><i class="fa-solid fa-folder-open"></i> Projects</a>
+        <a href="achievements.html" class="side-nav-item"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html" class="side-nav-item"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html" class="side-nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+
+      <a href="login.html" class="logout-link">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- HEADER -->
+      <header class="dashboard-header" style="margin-bottom: 20px;">
+        <div>
+          <h1>Real-world Projects</h1>
+          <p class="header-subtext">Apply your skills by building these projects.</p>
+        </div>
+      </header>
+
+      <!-- ERROR / LOADING STATES -->
+      <div id="loadingState" class="text-center mt-2">
+        <div class="spinner" style="border-top-color: var(--primary); width: 2rem; height: 2rem;"></div>
+        <p class="text-muted mt-1">Loading projects...</p>
+      </div>
+      
+      <div id="errorState" class="alert alert-error hidden mt-2">
+        Failed to load projects. Please try again later.
+      </div>
+
+      <!-- PROJECTS GRID -->
+      <div id="projectsGrid" class="projects-grid hidden">
+        <!-- Filled by JS -->
+      </div>
+
+    </main>
+  </div>
+
+  <!-- SUBMISSION MODAL -->
+  <div id="submissionModal" class="modal-overlay">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalTitle">Submit Project</h2>
+        <button class="close-modal" id="closeModalBtn">&times;</button>
+      </div>
+      <form id="submissionForm">
+        <input type="hidden" id="submitProjectId">
+        
+        <div class="form-group">
+          <label class="form-label">Repository URL (GitHub/GitLab)</label>
+          <input type="url" id="repoUrl" class="form-input" placeholder="https://github.com/username/repo" required>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Live Demo URL (Optional)</label>
+          <input type="url" id="demoUrl" class="form-input" placeholder="https://my-project.vercel.app">
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">Comments / Notes</label>
+          <textarea id="submitNotes" class="form-input" rows="3" placeholder="Any challenges faced or extra features added?"></textarea>
+        </div>
+        
+        <div id="submitAlert" class="alert hidden"></div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitConfirmBtn">Submit Project</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/project.js"></script>
+  <script>
+    document.getElementById('mobileMenuBtn')?.addEventListener('click', () => {
+      document.getElementById('sidebar')?.classList.toggle('active');
+    });
+  </script>
+</body>
+</html>

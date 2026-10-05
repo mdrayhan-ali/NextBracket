@@ -1,0 +1,46 @@
+groups:
+  - name: nextbracket-availability
+    rules:
+      - alert: BackendReadinessProbeFailed
+        expr: probe_success{job="backend-readiness"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: NextBracket backend readiness check is failing
+          description: The backend readiness endpoint has failed for at least two minutes.
+
+      - alert: PostgresExporterDown
+        expr: up{job="postgres"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: NextBracket PostgreSQL metrics are unavailable
+          description: Check the database container and PostgreSQL exporter.
+
+      - alert: RedisExporterDown
+        expr: up{job="redis"} == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: NextBracket Redis metrics are unavailable
+          description: Check the Redis container and Redis exporter.
+      - alert: RedisUnavailable
+        expr: redis_up == 0
+        for: 10m
+        labels:
+          severity: critical
+        annotations:
+          summary: NextBracket Redis is unavailable
+          description: Redis is required for sessions and throttling.
+
+      - alert: PostgresUnavailable
+        expr: pg_up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: NextBracket PostgreSQL is unavailable
+          description: Check the PostgreSQL container and connection configuration.

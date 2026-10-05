@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextBracket - Assessment</title>
+    <link rel="icon" type="image/x-icon" href="../images/NB.jpeg">
+    <link rel="stylesheet" href="/CSS/common.css">
+    <link rel="stylesheet" href="/CSS/assessment.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+      .matrix-sidebar { width: 200px; padding: 20px; background: white; border-radius: 12px; margin-right: 20px; }
+      .matrix-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+      .matrix-item { width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; border-radius: 4px; border: 1px solid #ccc; cursor: pointer; }
+      .matrix-item.active { border-color: var(--primary-color, #6C5CE7); font-weight: bold; }
+      .matrix-item.answered { background: var(--primary-light, #EDEBFD); border-color: var(--primary-color, #6C5CE7); color: var(--primary-color, #6C5CE7); }
+      .main-content { display: flex; max-width: 1000px; margin: 40px auto; }
+      .question-container { flex: 1; background: white; padding: 30px; border-radius: 12px; }
+      .progress-container { width: 100%; height: 8px; background: #eee; border-radius: 4px; margin-bottom: 20px; }
+      .progress-bar { height: 100%; background: var(--primary-color, #6C5CE7); border-radius: 4px; width: 0%; transition: width 0.3s; }
+      .option-btn { display: block; width: 100%; text-align: left; padding: 15px; margin-bottom: 10px; border: 1px solid #ddd; border-radius: 8px; cursor: pointer; background: white; font-size: 1rem; }
+      .option-btn:hover { background: #f9f9f9; }
+      .option-btn.selected { border-color: var(--primary-color, #6C5CE7); background: var(--primary-light, #EDEBFD); }
+      .option-key { font-weight: bold; margin-right: 10px; color: var(--primary-color, #6C5CE7); }
+      .nav-buttons { display: flex; justify-content: space-between; margin-top: 30px; }
+      .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 1000; }
+      .modal-content { background: white; padding: 30px; border-radius: 16px; max-width: 400px; text-align: center; }
+      .modal-actions { display: flex; gap: 10px; margin-top: 20px; justify-content: center; }
+    </style>
+</head>
+<body>
+    <div class="logo" style="padding: 20px;">
+        <img src="/images/logo_transparent.png" alt="NextBracket Logo" width="40">
+        <div class="brand-name"><span>Next</span><span>Bracket</span></div>
+    </div>
+
+    <div class="main-content">
+        <div class="matrix-sidebar">
+            <h3>Questions</h3>
+            <div class="matrix-grid" id="questionMatrix"></div>
+        </div>
+        
+        <div class="question-container">
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar"></div>
+            </div>
+            
+            <h2 id="questionNumber">Loading...</h2>
+            <p id="questionText" style="font-size: 1.2rem; margin: 20px 0;"></p>
+            
+            <div id="optionsContainer"></div>
+            
+            <div class="nav-buttons">
+                <button id="prevBtn" class="btn-secondary" disabled>Previous</button>
+                <button id="nextBtn" class="btn-primary">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal">
+        <div class="modal-content">
+            <h2>Submit Assessment?</h2>
+            <p>Are you sure you want to complete the assessment? You won't be able to change your answers.</p>
+            <div class="modal-actions">
+                <button id="cancelSubmit" class="btn-secondary">Cancel</button>
+                <button id="confirmSubmit" class="btn-primary">Yes, Submit</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/JS/api.js"></script>
+    <script src="/JS/router.js"></script>
+    <script src="/JS/assessment.js"></script>
+</body>
+</html>

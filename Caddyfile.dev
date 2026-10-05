@@ -1,0 +1,31 @@
+:80 {
+	encode gzip
+
+	handle /v1/* {
+		reverse_proxy backend:3000
+	}
+
+	handle_path /CSS/* {
+		root * /assets/CSS
+		file_server
+	}
+
+	handle_path /JS/* {
+		root * /assets/JS
+		file_server
+	}
+
+	handle_path /images/* {
+		root * /assets/images
+		file_server
+	}
+
+	handle {
+		@root path /
+		rewrite @root /home.html
+
+		root * /srv
+		try_files {path} {path}.html /home.html
+		file_server
+	}
+}

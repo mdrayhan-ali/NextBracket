@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile — NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+<style>
+  /* Profile-specific styles */
+  .profile-hero {
+    background: linear-gradient(135deg, #6C5CE7 0%, #8B7EF7 60%, #A78BFA 100%);
+    border-radius: var(--radius-lg);
+    padding: 36px 32px;
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    flex-wrap: wrap;
+    position: relative;
+    overflow: hidden;
+    box-shadow: 0 8px 32px rgba(108,92,231,0.28);
+  }
+  .profile-hero::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+  .profile-avatar-wrap {
+    position: relative;
+    flex-shrink: 0;
+  }
+  .profile-avatar {
+    width: 96px; height: 96px;
+    border-radius: 50%;
+    border: 4px solid rgba(255,255,255,0.5);
+    object-fit: cover;
+    background: rgba(255,255,255,0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .profile-avatar-badge {
+    position: absolute;
+    bottom: 2px; right: 2px;
+    width: 26px; height: 26px;
+    background: #10B981;
+    border: 3px solid white;
+    border-radius: 50%;
+  }
+  .profile-info h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 4px;
+  }
+  .profile-info .profile-email {
+    color: rgba(255,255,255,0.8);
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .profile-badges {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .profile-badge-pill {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.25);
+    color: #fff;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    backdrop-filter: blur(4px);
+  }
+  .profile-edit-btn {
+    margin-left: auto;
+    background: rgba(255,255,255,0.2);
+    border: 1.5px solid rgba(255,255,255,0.35);
+    color: #fff;
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s;
+    backdrop-filter: blur(4px);
+    text-decoration: none;
+  }
+  .profile-edit-btn:hover {
+    background: rgba(255,255,255,0.32);
+  }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .mini-stat {
+    background: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    padding: 20px;
+    text-align: center;
+    transition: all 0.2s;
+  }
+  .mini-stat:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+  .mini-stat-value {
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--primary);
+    display: block;
+    margin-bottom: 4px;
+  }
+  .mini-stat-label {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 500;
+  }
+
+  /* Edit Modal */
+  #editModal .modal-overlay { display: none; }
+  #editModal.active .modal-overlay,
+  .modal-overlay.active { display: flex !important; }
+
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+
+  @media (max-width: 700px) {
+    .profile-hero { flex-direction: column; align-items: flex-start; }
+    .profile-edit-btn { margin-left: 0; }
+    .stats-row { grid-template-columns: 1fr 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 480px) {
+    .stats-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn"><i class="fa-solid fa-bars"></i></button>
+  </div>
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="page-wrapper">
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket" class="sidebar-logo">
+        <span class="sidebar-brand">NextBracket</span>
+      </div>
+      <div class="nav-label">Main</div>
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html"   class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html"  class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html"    class="side-nav-item"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html"   class="side-nav-item"><i class="fa-solid fa-folder-open"></i> Projects</a>
+      </nav>
+      <div class="nav-label">Progress</div>
+      <nav class="side-nav">
+        <a href="achievements.html" class="side-nav-item"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html"  class="side-nav-item"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html"      class="side-nav-item active"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+      <div class="sidebar-footer">
+        <a href="login.html" class="logout-link">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <!-- Profile Hero -->
+      <div class="profile-hero" id="profileHero">
+        <div class="profile-avatar-wrap">
+          <div class="profile-avatar" id="profileAvatar">?</div>
+          <div class="profile-avatar-badge"></div>
+        </div>
+        <div class="profile-info">
+          <h1 id="profileName">Loading...</h1>
+          <div class="profile-email" id="profileEmail">—</div>
+          <div class="profile-badges">
+            <span class="profile-badge-pill" id="profileRole">Learner</span>
+            <span class="profile-badge-pill" id="profileGoal">No Goal Set</span>
+          </div>
+        </div>
+        <button class="profile-edit-btn" id="editProfileBtn">
+          <i class="fa-solid fa-pen"></i> Edit Profile
+        </button>
+      </div>
+
+      <!-- Stats Row -->
+      <div class="stats-row">
+        <div class="mini-stat">
+          <span class="mini-stat-value" id="streakStat">0</span>
+          <span class="mini-stat-label">🔥 Day Streak</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-value" id="hoursStat">0</span>
+          <span class="mini-stat-label">⏱ Hours Learned</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-value" id="progressStat">0%</span>
+          <span class="mini-stat-label">🎯 Goal Progress</span>
+        </div>
+      </div>
+
+      <!-- Account Info Card -->
+      <div class="card" style="margin-bottom:20px;">
+        <h2 class="card-title"><i class="fa-solid fa-circle-user"></i> Account Information</h2>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap: 20px;" id="accountInfo">
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Full Name</div>
+            <div style="font-size:16px;font-weight:600;" id="infoName">—</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Email Address</div>
+            <div style="font-size:16px;font-weight:600;" id="infoEmail">—</div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Account Type</div>
+            <div><span class="badge badge-purple" id="infoRole">USER</span></div>
+          </div>
+          <div>
+            <div style="font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px;">Current Goal</div>
+            <div style="font-size:15px;font-weight:600;" id="infoGoal">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Loading / Error states -->
+      <div id="profileError" style="display:none;" class="card">
+        <div class="empty-state">
+          <div class="empty-state-icon">⚠️</div>
+          <h3>Could not load profile</h3>
+          <p id="profileErrorMsg">Please try refreshing the page.</p>
+          <a href="login.html" class="btn btn-primary" style="margin-top:12px;">Back to Login</a>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Edit Profile Modal -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <div class="modal-title">Edit Profile</div>
+      <div class="modal-subtitle">Update your name. Email cannot be changed.</div>
+
+      <div class="form-group">
+        <label class="form-label" for="editFullName">Full Name</label>
+        <input type="text" id="editFullName" class="form-input" placeholder="Your full name">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email</label>
+        <input type="email" id="editEmail" class="form-input" disabled placeholder="Cannot be changed">
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="cancelEditBtn">Cancel</button>
+        <button class="btn btn-primary" id="saveProfileBtn">
+          <i class="fa-solid fa-check"></i> Save Changes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/profile.js"></script>
+</body>
+</html>

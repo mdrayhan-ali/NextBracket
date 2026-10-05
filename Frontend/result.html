@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NextBracket - Diagnostic Result</title>
+    <link rel="icon" type="image/x-icon" href="../images/NB.jpeg">
+    <link rel="stylesheet" href="/CSS/common.css">
+    <link rel="stylesheet" href="/CSS/result.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+<body>
+    <div class="logo" style="padding: 20px;">
+        <img src="/images/logo_transparent.png" alt="NextBracket Logo" width="40">
+        <div class="brand-name"><span>Next</span><span>Bracket</span></div>
+    </div>
+
+    <div style="max-width: 1000px; margin: 0 auto; padding: 20px;">
+        <h1 style="text-align: center; margin-bottom: 30px;">Your Diagnostic Results</h1>
+        
+        <div class="result-grid">
+            <div class="card">
+                <h2>Score Summary</h2>
+                <div style="font-size: 3rem; font-weight: bold; color: var(--primary-color);" id="scorePct">0%</div>
+                <div style="margin-top: 10px; font-weight: bold;">Level: <span id="levelBadge" style="background: var(--primary-light); color: var(--primary-color); padding: 4px 8px; border-radius: 4px;">Beginner</span></div>
+                <div style="margin-top: 10px;">
+                    <span style="color: var(--success-color);">✓ <span id="correctCount">0</span> correct</span> | 
+                    <span style="color: var(--danger-color);">✗ <span id="wrongCount">0</span> incorrect</span>
+                </div>
+            </div>
+            
+            <div class="card">
+                <h2>Strengths & Gaps</h2>
+                <div style="display: flex; gap: 20px;">
+                    <div style="flex: 1;">
+                        <h3 style="color: var(--success-color); font-size: 1rem;">Top Strengths</h3>
+                        <ul id="strengthsList" style="padding-left: 20px; font-size: 0.9rem;"></ul>
+                    </div>
+                    <div style="flex: 1;">
+                        <h3 style="color: var(--danger-color); font-size: 1rem;">Areas for Improvement</h3>
+                        <ul id="gapsList" style="padding-left: 20px; font-size: 0.9rem;"></ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Skill Breakdown</h2>
+            <div id="skillBreakdown"></div>
+        </div>
+
+        <div class="card">
+            <h2>Your Commitment</h2>
+            <p>We estimate you need about <span id="totalHours" style="font-weight: bold;">—</span> hours of study to reach mastery.</p>
+            
+            <div style="margin-top: 20px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 10px;">How much time can you commit daily?</label>
+                <div class="time-btn-group">
+                    <button class="time-btn" data-min="30">30 min</button>
+                    <button class="time-btn selected" data-min="60">1 hour</button>
+                    <button class="time-btn" data-min="90">1.5 hours</button>
+                    <button class="time-btn" data-min="120">2 hours</button>
+                </div>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <label for="customMinutes" style="font-weight: bold; display: block; margin-bottom: 10px;">Custom daily time (optional, minutes)</label>
+                <input id="customMinutes" type="number" min="15" max="480" step="15" inputmode="numeric" placeholder="For example, 75" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            </div>
+
+            <div style="margin-top: 20px;">
+                <label style="font-weight: bold; display: block; margin-bottom: 10px;">Days per week</label>
+                <select id="daysPerWeek" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+                    <option value="3">3 days</option>
+                    <option value="4">4 days</option>
+                    <option value="5" selected>5 days</option>
+                    <option value="6">6 days</option>
+                    <option value="7">7 days</option>
+                </select>
+            </div>
+
+            <div style="margin-top: 20px;">
+                <label for="targetDeadline" style="font-weight: bold; display: block; margin-bottom: 10px;">Target completion date (optional)</label>
+                <input id="targetDeadline" type="date" style="padding: 8px; border-radius: 4px; border: 1px solid #ccc;">
+            </div>
+            
+            <div id="durationEstimate" role="status" aria-live="polite" style="margin-top: 20px; font-weight: bold; color: var(--primary-color);">Calculating your estimate…</div>
+            <div id="feasibilityWarning" class="alert alert-warning hidden" role="status" aria-live="polite"></div>
+            <p id="commitmentError" class="form-error hidden" role="alert"></p>
+            
+            <button id="generateRoadmapBtn" class="btn-primary" style="margin-top: 20px; width: 100%; padding: 15px; font-size: 1.1rem;">Generate My Roadmap</button>
+        </div>
+    </div>
+
+    <script src="/JS/api.js"></script>
+    <script src="/JS/router.js"></script>
+    <script src="/JS/result.js"></script>
+</body>
+</html>

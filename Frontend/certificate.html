@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Certificates - NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/common.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+<link rel="stylesheet" href="/CSS/certificate.css">
+</head>
+<body>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket logo" class="sidebar-logo">
+      </div>
+
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html" class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html" class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html" class="side-nav-item"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html" class="side-nav-item"><i class="fa-solid fa-folder-open"></i> Projects</a>
+        <a href="achievements.html" class="side-nav-item"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html" class="side-nav-item active"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html" class="side-nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+
+      <a href="login.html" class="logout-link">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="dashboard-header">
+        <div>
+          <h1>Your Certificates 📜</h1>
+          <p class="header-subtext">View your earned certificates or request a new one.</p>
+        </div>
+      </header>
+
+      <div class="two-col-layout">
+        <!-- Earned Certificates -->
+        <section class="card cert-list-section">
+          <h2 class="card-title">Earned Certificates</h2>
+          <div id="loadingState" class="text-center py-4">
+            <div class="spinner" style="border-top-color: var(--primary);"></div>
+            <p class="text-muted mt-1">Loading certificates...</p>
+          </div>
+          <div id="errorState" class="alert alert-error hidden"></div>
+          <div id="certList" class="cert-list hidden">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Request Form -->
+        <section class="card request-form-section">
+          <h2 class="card-title">Request Certificate</h2>
+          <p class="text-muted mb-1">Fill out the details below to request a certificate for your current learning path.</p>
+          
+          <div id="formSuccess" class="alert alert-success hidden">Certificate requested successfully!</div>
+          <div id="formError" class="alert alert-error hidden"></div>
+          <section aria-labelledby="eligibilityTitle">
+            <h3 id="eligibilityTitle">Certificate eligibility</h3>
+            <ul id="eligibilityList" aria-live="polite">
+              <li>Checking completion requirements…</li>
+            </ul>
+            <button type="button" id="finalAssessmentBtn" class="btn btn-outline hidden">
+              Take Final Goal Assessment
+            </button>
+          </section>
+          
+          <form id="requestCertForm">
+            <div class="form-group">
+              <label class="form-label" for="verifiedName">Verified full name</label>
+              <input type="text" id="verifiedName" class="form-input" readonly title="Taken from your verified account">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="fathersName">Father's Name</label>
+              <input type="text" id="fathersName" name="fathersName" class="form-input" required placeholder="Enter father's name">
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="mothersName">Mother's Name</label>
+              <input type="text" id="mothersName" name="mothersName" class="form-input" placeholder="Enter mother's name">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" for="institution">Institution / University</label>
+              <input type="text" id="institution" name="institution" class="form-input" required placeholder="Enter your institution">
+            </div>
+            
+            <div class="form-group">
+              <label class="form-label" for="targetRole">Target Role</label>
+              <input type="text" id="targetRole" name="targetRole" class="form-input" required placeholder="e.g. Frontend Developer" readonly title="Loaded from profile">
+              <small class="text-muted">This will be printed on your certificate.</small>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitBtn" disabled>
+              Generate Certificate
+            </button>
+          </form>
+        </section>
+      </div>
+
+    </main>
+  </div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/certificate.js?v=2"></script>
+</body>
+</html>

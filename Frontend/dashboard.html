@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard — NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+</head>
+<body>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <!-- Sidebar overlay (mobile) -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <div class="page-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket logo" class="sidebar-logo">
+        <span class="sidebar-brand">NextBracket</span>
+      </div>
+
+      <div class="nav-label">Main</div>
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item active"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html"   class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html"  class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html"    class="side-nav-item"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html"   class="side-nav-item"><i class="fa-solid fa-folder-open"></i> Projects</a>
+      </nav>
+
+      <div class="nav-label">Progress</div>
+      <nav class="side-nav">
+        <a href="achievements.html" class="side-nav-item"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html"  class="side-nav-item"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html"      class="side-nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <a href="login.html" class="logout-link">
+          <i class="fa-solid fa-right-from-bracket"></i> Logout
+        </a>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+
+      <!-- HEADER -->
+      <header class="dashboard-header">
+        <div>
+          <h1 id="welcomeMessage">Welcome back! 👋</h1>
+          <p class="header-subtext">Here's what's happening on your learning journey today.</p>
+        </div>
+        <a href="roadmap.html" class="btn btn-primary">
+          <i class="fa-solid fa-map"></i> View Roadmap
+        </a>
+      </header>
+
+      <!-- GOAL / ROADMAP ONBOARDING BANNER -->
+      <div id="goalBannerContainer"></div>
+
+      <!-- STATISTICS CARDS -->
+      <section class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon icon-blue"><i class="fa-solid fa-list-check"></i></div>
+          <div>
+            <p class="stat-value" id="tasksCompletedValue">0 / 0</p>
+            <p class="stat-label">Tasks Today</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-purple"><i class="fa-solid fa-chart-pie"></i></div>
+          <div>
+            <p class="stat-value" id="overallProgressValue">0%</p>
+            <p class="stat-label">Overall Progress</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-orange"><i class="fa-solid fa-fire"></i></div>
+          <div>
+            <p class="stat-value" id="streakValue">0 Days 🔥</p>
+            <p class="stat-label">Learning Streak</p>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-icon icon-green"><i class="fa-solid fa-clock"></i></div>
+          <div>
+            <p class="stat-value" id="hoursValue">0 hrs</p>
+            <p class="stat-label">Total Learning Time</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- SKILL PROGRESS + WEEKLY ACTIVITY -->
+      <section class="two-col-grid">
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-brain"></i> Skill Progress</h2>
+          <div id="skillProgressList" class="skill-progress-list">
+            <div class="loading-state">
+              <div class="spinner"></div>
+              <span>Loading skills...</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title"><i class="fa-solid fa-calendar-days"></i> Weekly Activity</h2>
+          <div id="weeklyActivityGrid" class="weekly-activity-grid">
+            <!-- filled by JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- RECENT ACTIVITY -->
+      <section class="card">
+        <h2 class="card-title"><i class="fa-solid fa-bolt-lightning"></i> Recent Activity</h2>
+        <ul id="recentActivityList" class="recent-activity-list">
+          <li class="activity-empty">No recent activity yet. Head to the Learning page to get started!</li>
+        </ul>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Toast container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/dashboard.js"></script>
+</body>
+</html>

@@ -1,0 +1,450 @@
+/* ================================
+   NextBracket Roadmap Page Styles
+   ================================ */
+
+:root {
+  --primary: #6c5ce7;
+  --primary-dark: #5b4bd6;
+  --primary-light: #f0edfd;
+  --success: #22c55e;
+  --success-light: #e8fbf0;
+  --warning: #f59e0b;
+  --warning-light: #fef6e7;
+  --gray: #9ca3af;
+  --gray-light: #f1f2f6;
+  --text-dark: #1f2233;
+  --text-gray: #6b7280;
+  --border-color: #e5e7eb;
+  --bg-light: #f6f7fb;
+  --white: #ffffff;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --shadow-card: 0 4px 20px rgba(31, 34, 51, 0.06);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Segoe UI", Roboto, Arial, sans-serif;
+  background-color: var(--bg-light);
+  color: var(--text-dark);
+  min-height: 100vh;
+}
+
+.roadmap-wrapper {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 24px 20px 60px;
+}
+
+/* ---------- Top bar ---------- */
+
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.logo-area {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.logo-img {
+  height: 40px;
+  width: 40px;
+  object-fit: contain;
+}
+
+.brand-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--primary);
+}
+
+/* ---------- Roadmap header ---------- */
+
+.roadmap-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 24px 28px;
+  margin-bottom: 22px;
+}
+
+.roadmap-header-text h1 {
+  font-size: 22px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+
+.roadmap-header-text p {
+  color: var(--text-gray);
+  font-size: 15px;
+}
+
+.roadmap-header-text p span {
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.progress-box {
+  min-width: 220px;
+  text-align: right;
+}
+
+.progress-box-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-gray);
+  margin-bottom: 4px;
+}
+
+.progress-box-value {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 20px;
+  background: var(--primary-light);
+  overflow: hidden;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--primary), #8b7ef7);
+  border-radius: 20px;
+  transition: width 0.3s ease;
+}
+
+/* ---------- Main layout ---------- */
+
+.roadmap-main {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 20px;
+  align-items: start;
+}
+
+/* ---------- Timeline ---------- */
+
+.timeline {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 30px 26px;
+  position: relative;
+}
+
+.timeline-item {
+  position: relative;
+  display: flex;
+  gap: 16px;
+  padding-bottom: 30px;
+  padding-left: 6px;
+}
+
+.timeline-item:last-child {
+  padding-bottom: 0;
+}
+
+/* Vertical connecting line between steps */
+.timeline-item::before {
+  content: "";
+  position: absolute;
+  left: 23px;
+  top: 46px;
+  bottom: 0;
+  width: 2px;
+  background: var(--border-color);
+}
+
+.timeline-item:last-child::before {
+  display: none;
+}
+
+.timeline-icon {
+  flex-shrink: 0;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--white);
+  z-index: 1;
+}
+
+.timeline-item.completed .timeline-icon {
+  background: var(--success);
+}
+
+.timeline-item.in-progress .timeline-icon {
+  background: var(--warning);
+}
+
+.timeline-item.locked .timeline-icon {
+  background: var(--gray);
+}
+
+.timeline-body {
+  flex: 1;
+  padding-top: 4px;
+}
+
+.timeline-step-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-gray);
+  text-transform: uppercase;
+  margin-bottom: 4px;
+}
+
+.timeline-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--text-dark);
+  margin-bottom: 6px;
+}
+
+.timeline-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 20px;
+}
+
+.timeline-item.completed .timeline-status {
+  background: var(--success-light);
+  color: var(--success);
+}
+
+.timeline-item.in-progress .timeline-status {
+  background: var(--warning-light);
+  color: var(--warning);
+}
+
+.timeline-item.locked .timeline-status {
+  background: var(--gray-light);
+  color: var(--gray);
+}
+
+.timeline-card {
+  border: 1.5px solid transparent;
+  border-radius: var(--radius-md);
+  padding: 14px 16px;
+  margin-top: 6px;
+  transition: all 0.15s ease;
+}
+
+.timeline-item.completed .timeline-card,
+.timeline-item.in-progress .timeline-card {
+  cursor: pointer;
+  border-color: var(--border-color);
+  background: var(--bg-light);
+}
+
+.timeline-item.completed .timeline-card:hover,
+.timeline-item.in-progress .timeline-card:hover {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+.timeline-item.locked .timeline-card {
+  background: var(--gray-light);
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
+.timeline-item.active .timeline-card {
+  border-color: var(--primary);
+  background: var(--primary-light);
+}
+
+/* ---------- Detail panel ---------- */
+
+.detail-panel {
+  background: var(--white);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-card);
+  padding: 26px;
+  position: sticky;
+  top: 24px;
+  min-height: 300px;
+}
+
+.detail-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 12px;
+  color: var(--text-gray);
+  padding: 40px 10px;
+}
+
+.detail-placeholder i {
+  font-size: 32px;
+  color: var(--primary-light);
+}
+
+.detail-content {
+  display: none;
+}
+
+.detail-content.visible {
+  display: block;
+}
+
+.detail-status {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+  background: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+.detail-content h2 {
+  font-size: 20px;
+  margin-bottom: 10px;
+}
+
+.detail-description {
+  font-size: 14px;
+  color: var(--text-gray);
+  line-height: 1.6;
+  margin-bottom: 18px;
+}
+
+.detail-content h3 {
+  font-size: 14px;
+  margin-bottom: 10px;
+  color: var(--text-dark);
+}
+
+.detail-learn-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.detail-learn-list li {
+  font-size: 14px;
+  color: var(--text-dark);
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.detail-learn-list li::before {
+  content: "\2022";
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.detail-practice {
+  font-size: 14px;
+  color: var(--text-dark);
+  line-height: 1.6;
+  background: var(--primary-light);
+  border-radius: var(--radius-md);
+  padding: 14px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  padding: 10px 18px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: all 0.15s ease;
+}
+
+.btn-secondary {
+  background: var(--white);
+  color: var(--text-dark);
+  border: 1px solid var(--border-color);
+}
+
+.btn-secondary:hover {
+  background: var(--gray-light);
+}
+
+/* ---------- Responsive ---------- */
+
+@media (max-width: 850px) {
+  .roadmap-main {
+    grid-template-columns: 1fr;
+  }
+
+  .progress-box {
+    text-align: left;
+    width: 100%;
+  }
+
+  .roadmap-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+@media (max-width: 480px) {
+  .roadmap-header-text h1 {
+    font-size: 19px;
+  }
+
+  .timeline {
+    padding: 22px 16px;
+  }
+}
+
+.roadmap-container { max-width: 800px; margin: 0 auto; padding: 20px; }
+.domain-header { margin-top: 30px; margin-bottom: 15px; color: var(--primary-color); border-bottom: 2px solid #eee; padding-bottom: 5px; }
+.roadmap-card { display: flex; align-items: center; background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); border-left: 4px solid #ccc; }
+.roadmap-card.mastered { border-left-color: var(--success-color); }
+.roadmap-card.in_progress { border-left-color: var(--primary-color); }
+.roadmap-card.assessment_ready { border-left-color: var(--warning-color); }
+.status-icon { font-size: 1.5rem; margin-right: 15px; width: 30px; text-align: center; }
+.topic-info h3 { margin: 0 0 5px 0; font-size: 1.1rem; }
+.topic-info p { margin: 0; color: #666; font-size: 0.9rem; }
+
+.detail-panel { position: fixed; right: -400px; top: 0; width: 400px; max-width: 100%; height: 100vh; background: white; box-shadow: -2px 0 10px rgba(0,0,0,0.1); transition: right 0.3s; padding: 20px; z-index: 100; overflow-y: auto; }
+.detail-panel.open { right: 0; }
+.close-btn { background: none; border: none; font-size: 1.5rem; cursor: pointer; float: right; }

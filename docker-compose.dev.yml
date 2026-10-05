@@ -1,0 +1,202 @@
+name: nextbracket-local-demo
+
+services:
+  postgres:
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: nb_demo
+      POSTGRES_PASSWORD: nb_demo_local_only
+      POSTGRES_DB: nb_demo
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - demo_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "127.0.0.1:6380:6379"
+    volumes:
+      - demo_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  mailpit:
+    image: axllent/mailpit:v1.27.8
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025"
+    healthcheck:
+      test: ["CMD", "/mailpit", "readyz"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    restart: unless-stopped
+    environment:
+      DATA_SOURCE_NAME: postgresql://nb_demo:nb_demo_local_only@postgres:5432/nb_demo?sslmode=disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  redis-exporter:
+    image: oliver006/redis_exporter:v1.76.0
+    restart: unless-stopped
+    environment:
+      REDIS_ADDR: redis://redis:6379
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  blackbox-exporter:
+    image: prom/blackbox-exporter:v0.27.0
+    restart: unless-stopped
+    command: ["--config.file=/etc/blackbox_exporter/blackbox.yml"]
+    volumes:
+      - ./monitoring/blackbox.yml:/etc/blackbox_exporter/blackbox.yml:ro
+
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    restart: unless-stopped
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=15d
+      - --web.enable-lifecycle
+    ports:
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - demo_prometheus_data:/prometheus
+    depends_on:
+      - blackbox-exporter
+      - postgres-exporter
+      - redis-exporter
+
+  release:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: release
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://nb_demo:nb_demo_local_only@postgres:5432/nb_demo?schema=public
+      QUESTION_POOL_PATH: /data/question-pool.json
+    volumes:
+      - demo_questionpool:/data
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run seed:prod && node seed_role_content.cjs"]
+
+  sandbox-image:
+    image: nextbracket/sandbox:local
+    profiles: ["sandbox-build"]
+    build:
+      context: ./code-runner
+      dockerfile: Dockerfile
+      target: sandbox
+    command: ["sleep", "infinity"]
+
+  code-runner:
+    build:
+      context: ./code-runner
+      dockerfile: Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      CODE_RUNNER_TOKEN: local-demo-runner-token-change-before-public-use-0001
+      SANDBOX_IMAGE: nextbracket/sandbox:local
+      MAX_CONCURRENT_RUNS: "2"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2000/health"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+
+  ai-service:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    environment:
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AI_PRIMARY_PROVIDER: groq
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+      target: runtime
+    restart: unless-stopped
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://nb_demo:nb_demo_local_only@postgres:5432/nb_demo?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_SECRET: ${JWT_SECRET:-local-demo-only-secret-change-before-production-0001}
+      QUESTION_POOL_PATH: /data/question-pool.json
+      AI_SERVICE_URL: http://ai-service:8000
+      FRONTEND_ORIGIN: http://localhost:8765,http://localhost:8080
+      PUBLIC_CERTIFICATE_URL: http://localhost:8765/verify.html?code=
+      PORT: "3000"
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: "${SMTP_PORT:-1025}"
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_FROM: ${SMTP_FROM:-NextBracket Demo <no-reply@localhost>}
+      CODE_EXECUTION_SERVICE_URL: http://code-runner:2000
+      CODE_EXECUTION_SERVICE_TOKEN: ${CODE_EXECUTION_SERVICE_TOKEN:-local-demo-runner-token-change-before-public-use-0001}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET:-}
+      GOOGLE_CALLBACK_URL: ${GOOGLE_CALLBACK_URL:-http://localhost:8765/v1/auth/google/callback}
+    volumes:
+      - demo_questionpool:/data:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      mailpit:
+        condition: service_healthy
+      code-runner:
+        condition: service_healthy
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"
+      - "127.0.0.1:8765:80"
+    volumes:
+      - ./Caddyfile.dev:/etc/caddy/Caddyfile:ro
+      - ./Frontend:/srv:ro
+      - ./CSS:/assets/CSS:ro
+      - ./JS:/assets/JS:ro
+      - ./images:/assets/images:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+
+volumes:
+  demo_pgdata:
+  demo_redisdata:
+  demo_questionpool:
+  demo_prometheus_data:

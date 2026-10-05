@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Achievements - NextBracket</title>
+<link rel="icon" href="../images/NB.jpeg">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+<link rel="stylesheet" href="/CSS/common.css">
+<link rel="stylesheet" href="/CSS/dashboard.css">
+<link rel="stylesheet" href="/CSS/achievements.css">
+</head>
+<body>
+
+  <!-- Mobile top bar -->
+  <div class="mobile-topbar">
+    <img src="/images/logo_transparent.png" alt="NextBracket" class="mobile-logo">
+    <button id="mobileMenuBtn" class="mobile-menu-btn" aria-label="Open menu">
+      <i class="fa-solid fa-bars"></i>
+    </button>
+  </div>
+
+  <div class="page-wrapper">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-top">
+        <img src="/images/logo_transparent.png" alt="NextBracket logo" class="sidebar-logo">
+      </div>
+
+      <nav class="side-nav">
+        <a href="dashboard.html" class="side-nav-item"><i class="fa-solid fa-gauge-high"></i> Dashboard</a>
+        <a href="roadmap.html" class="side-nav-item"><i class="fa-solid fa-map"></i> Roadmap</a>
+        <a href="learning.html" class="side-nav-item"><i class="fa-solid fa-book-open"></i> Learning</a>
+        <a href="coding.html" class="side-nav-item"><i class="fa-solid fa-code"></i> Code Sandbox</a>
+        <a href="project.html" class="side-nav-item"><i class="fa-solid fa-folder-open"></i> Projects</a>
+        <a href="achievements.html" class="side-nav-item active"><i class="fa-solid fa-trophy"></i> Achievements</a>
+        <a href="certificate.html" class="side-nav-item"><i class="fa-solid fa-certificate"></i> Certificates</a>
+        <a href="profile.html" class="side-nav-item"><i class="fa-solid fa-user"></i> Profile</a>
+      </nav>
+
+      <a href="login.html" class="logout-link">
+        <i class="fa-solid fa-right-from-bracket"></i> Logout
+      </a>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="main-content">
+      <header class="dashboard-header">
+        <div>
+          <h1>Your Achievements 🏆</h1>
+          <p class="header-subtext">Unlock badges as you progress in your learning journey.</p>
+        </div>
+      </header>
+
+      <section class="card">
+        <h2 class="card-title">All Badges</h2>
+        <div id="loadingState" class="text-center py-4">
+          <div class="spinner" style="border-top-color: var(--primary);"></div>
+          <p class="text-muted mt-1">Loading achievements...</p>
+        </div>
+        <div id="errorState" class="alert alert-error hidden"></div>
+        <div id="badgesGrid" class="badges-grid hidden">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/JS/api.js"></script>
+  <script src="/JS/router.js"></script>
+  <script src="/JS/achievements.js"></script>
+</body>
+</html>
